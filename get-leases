@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Print header
+printf "%-20s %-17s %-15s %-20s %-20s\n" "Expiry (UTC)" "MAC Address" "IP Address" "Hostname" "Client ID"
+printf "%-20s %-17s %-15s %-20s %-20s\n" "--------------------" "-----------------" "---------------" "--------------------" "--------------------"
+
+# Process each line using awk
+awk '{
+    # Convert epoch timestamp to readable date
+    cmd = "date -u -d @" $1 " \"+%Y-%m-%d %H:%M:%S\""
+    cmd | getline date_str
+    close(cmd)
+
+    # Print formatted output
+    printf "%-20s %-17s %-15s %-20s %-20s\n", date_str, $2, $3, $4, $5
+}' /var/lib/misc/dnsmasq.leases
+

@@ -1,0 +1,22 @@
+#!/bin/bash
+
+set -x
+
+# Regular expression for MAC address
+if [[ ! "$1" =~ ^([0-9A-Fa-f]{2}[:\-]){5}([0-9A-Fa-f]{2})$ ]]; then
+    echo "Invalid MAC address"
+    exit 1
+fi
+
+already_exists() {
+    echo "Internet access already forbidden for $1"
+    exit 1
+}
+
+grep -qxF "$1" /data/denied-internet-access && already_exists
+
+echo "$1" >> /data/denied-internet-access
+
+iptables -t mangle -A PREROUTING -m mac --mac-source $1 -j MARK --set-mark 56
+iptables -t nat -I POSTROUTING -m mark --mark 56 -j RETURN
+
